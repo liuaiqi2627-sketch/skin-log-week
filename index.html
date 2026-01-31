@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>护肤进展记录（闭口/痘印/透亮/炎症）</title>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,Helvetica,Arial,"Noto Sans CJK SC","Microsoft YaHei",sans-serif; margin:0; background:#f6f7f9; color:#111;}
+    .wrap{max-width:980px; margin:18px auto; padding:0 14px;}
+    h1{font-size:18px; margin:14px 0;}
+    .card{background:#fff; border:1px solid #e6e8ee; border-radius:14px; padding:14px; box-shadow:0 1px 0 rgba(0,0,0,.02);}
+    .row{display:flex; gap:10px; flex-wrap:wrap;}
+    .col{flex:1; min-width:260px;}
+    label{display:block; font-size:13px; color:#333; margin:10px 0 6px;}
+    input,select,textarea,button{width:100%; font-size:15px; padding:10px; border:1px solid #d9dde7; border-radius:10px; box-sizing:border-box; background:#fff;}
+    textarea{min-height:70px; resize:vertical;}
+    .small{font-size:12px; color:#666;}
+    .btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+    button{cursor:pointer; border:none; padding:12px 12px; border-radius:12px; font-weight:600;}
+    .primary{background:#111; color:#fff;}
+    .muted{background:#e9ecf3; color:#111;}
+    .danger{background:#b00020; color:#fff;}
+    .tag{display:inline-block; padding:2px 8px; border-radius:999px; background:#f0f2f7; font-size:12px; color:#444; margin-right:6px;}
+    .gridPhotos{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin-top:10px;}
+    .ph{border:1px dashed #cbd3e1; border-radius:12px; padding:10px; background:#fafbfe;}
+    .ph h3{margin:0 0 8px; font-size:13px;}
+    .thumb{width:100%; height:180px; background:#eef2f8; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center;}
+    .thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+    .thumb .hint{font-size:12px; color:#666; padding:10px; text-align:center;}
+    .ph input{margin-top:8px;}
+    .list{margin-top:14px;}
+    table{width:100%; border-collapse:collapse; background:#fff; border-radius:14px; overflow:hidden; border:1px solid #e6e8ee;}
+    th,td{padding:10px; border-bottom:1px solid #eef1f6; font-size:13px; vertical-align:top;}
+    th{background:#fafbfe; text-align:left;}
+    .miniImgs{display:flex; gap:6px; flex-wrap:wrap;}
+    .miniImgs img{width:42px; height:42px; object-fit:cover; border-radius:8px; border:1px solid #e6e8ee;}
+    .hr{height:1px; background:#e9ecf3; margin:12px 0;}
+    @media (max-width:720px){
+      .gridPhotos{grid-template-columns:repeat(2, minmax(0,1fr));}
+      .thumb{height:150px;}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>护肤进展记录（闭口 / 痘印 / 透亮 / 炎症）</h1>
+
+  <div class="card">
+    <div class="row">
+      <div class="col">
+        <label>日期</label>
+        <input id="date" type="date" />
+      </div>
+      <div class="col">
+        <label>时间（可选）</label>
+        <input id="time" type="time" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>闭口数量（下巴）</label>
+        <input id="cc_chin" type="number" min="0" step="1" value="0" />
+      </div>
+      <div class="col">
+        <label>闭口数量（左脸颊）</label>
+        <input id="cc_left" type="number" min="0" step="1" value="0" />
+      </div>
+      <div class="col">
+        <label>闭口数量（右脸颊）</label>
+        <input id="cc_right" type="number" min="0" step="1" value="0" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>炎症评分（0–3）</label>
+        <select id="inflam">
+          <option value="0">0 = 完全没有红/刺/热</option>
+          <option value="1">1 = 偶尔泛红或轻微刺</option>
+          <option value="2">2 = 明显泛红、洗脸后刺、局部热</option>
+          <option value="3">3 = 持续不适（这周要降频或停酸修护）</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>油膜/反光（0–3）</label>
+        <select id="oil">
+          <option value="0">0 = 干净</option>
+          <option value="1">1 = 轻微反光</option>
+          <option value="2">2 = 明显油膜</option>
+          <option value="3">3 = 油膜厚/闷</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>灰感/不透（0–3）</label>
+        <select id="dull">
+          <option value="0">0 = 透亮</option>
+          <option value="1">1 = 稍微暗</option>
+          <option value="2">2 = 明显灰</option>
+          <option value="3">3 = 很暗/疲态</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="row">
+      <div class="col">
+        <label>本周使用 BHA 次数</label>
+        <input id="bha_week" type="number" min="0" step="1" value="0" />
+        <div class="small">你填“本周累计”。建议每次记录时顺手更新一次即可。</div>
+      </div>
+      <div class="col">
+        <label>本周做泥膜次数</label>
+        <input id="mask_week" type="number" min="0" step="1" value="0" />
+      </div>
+      <div class="col">
+        <label>本周针清次数</label>
+        <input id="extract_week" type="number" min="0" step="1" value="0" />
+      </div>
+      <div class="col">
+        <label>本周海菲秀次数</label>
+        <input id="hydra_week" type="number" min="0" step="1" value="0" />
+      </div>
+    </div>
+
+    <label>备注（睡眠/压力/姨妈/叠涂/换产品等）</label>
+    <textarea id="note" placeholder="例如：昨晚睡4h；今天靠窗办公；下巴沙沙感；换了防晒；姨妈前两天…"></textarea>
+
+    <div class="hr"></div>
+
+    <div class="row">
+      <div class="col">
+        <div class="tag">照片 6 张：全脸标准位</div>
+        <div class="small">上传后会在页面直接显示缩略图；建议同一光线同一距离。</div>
+        <div class="gridPhotos" id="photo6"></div>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="row">
+      <div class="col">
+        <div class="tag">痘印追踪：固定 3 个点位</div>
+        <div class="small">每次上传同 3 个痘印的近照（尽量同角度同距离）。</div>
+        <div class="gridPhotos" id="acne3"></div>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="row">
+      <div class="col">
+        <div class="tag">透亮评估：全脸 1 张</div>
+        <div class="small">如果你想偷懒，可直接用“正脸”那张替代（但这里我仍给你独立入口）。</div>
+        <div class="gridPhotos" id="bright1"></div>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="save">保存记录</button>
+      <button class="muted" id="exportCsv">导出CSV（不含图片）</button>
+      <button class="muted" id="exportJson">导出JSON（含图片）</button>
+      <button class="danger" id="wipe">清空全部（慎用）</button>
+    </div>
+
+    <div class="small" style="margin-top:10px;">
+      数据保存在本机浏览器（IndexedDB）。换手机/清理浏览器数据会丢失。建议定期导出 JSON 备份。
+    </div>
+  </div>
+
+  <div class="list">
+    <div class="row" style="align-items:center;">
+      <div class="col"><b>最近记录</b> <span class="small">（含缩略图，方便你回看趋势）</span></div>
+      <div class="col" style="max-width:220px;">
+        <button class="muted" id="refresh">刷新列表</button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:150px;">日期/时间</th>
+          <th>指标</th>
+          <th style="width:240px;">照片预览</th>
+          <th>备注</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+/** ========= IndexedDB 简易封装（存记录 + 存图片 Blob） ========= **/
+const DB_NAME = 'skinlog_db_v2';
+const DB_VER = 1;
+const STORE_LOG = 'logs';
+const STORE_IMG = 'images';
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = (e)=>{
+      const db = req.result;
+      if(!db.objectStoreNames.contains(STORE_LOG)){
+        const s = db.createObjectStore(STORE_LOG, { keyPath:'id' });
+        s.createIndex('by_time','ts');
+      }
+      if(!db.objectStoreNames.contains(STORE_IMG)){
+        db.createObjectStore(STORE_IMG, { keyPath:'key' });
+      }
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+async function idbPut(store, val){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(store,'readwrite');
+    tx.objectStore(store).put(val);
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+
+async function idbGet(store, key){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(store,'readonly');
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess=()=>resolve(req.result || null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+async function idbGetAllLogs(limit=30){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(STORE_LOG,'readonly');
+    const idx = tx.objectStore(STORE_LOG).index('by_time');
+    const out = [];
+    idx.openCursor(null,'prev').onsuccess = (e)=>{
+      const cur = e.target.result;
+      if(cur && out.length < limit){
+        out.push(cur.value);
+        cur.continue();
+      }else{
+        resolve(out);
+      }
+    };
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+
+async function idbClearAll(){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction([STORE_LOG,STORE_IMG],'readwrite');
+    tx.objectStore(STORE_LOG).clear();
+    tx.objectStore(STORE_IMG).clear();
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+
+function uid(){
+  return 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+}
+
+function todayISO(){
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+/** ========= 图片：存 Blob 到 IndexedDB，并生成预览 ========= **/
+async function storeImage(file, key){
+  if(!file) return null;
+  const buf = await file.arrayBuffer();
+  const blob = new Blob([buf], {type: file.type || 'image/jpeg'});
+  await idbPut(STORE_IMG, { key, mime: blob.type, blob });
+  return key;
+}
+
+async function blobToDataURL(blob){
+  return new Promise((resolve)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(r.result);
+    r.readAsDataURL(blob);
+  });
+}
+
+async function loadThumb(key){
+  if(!key) return null;
+  const rec = await idbGet(STORE_IMG, key);
+  if(!rec) return null;
+  return await blobToDataURL(rec.blob);
+}
+
+/** ========= UI：动态生成上传格子 ========= **/
+const PHOTO6 = [
+  {id:'front', title:'1. 正脸'},
+  {id:'l45', title:'2. 左45°'},
+  {id:'r45', title:'3. 右45°'},
+  {id:'chinup', title:'4. 下巴仰拍（闭口/下颌缘）'},
+  {id:'nostril', title:'5. 鼻翼近照（黑头/毛孔）'},
+  {id:'forehead', title:'6. 额头近照（油光/闭口）'},
+];
+const ACNE3 = [
+  {id:'spot1', title:'痘印点位 A'},
+  {id:'spot2', title:'痘印点位 B'},
+  {id:'spot3', title:'痘印点位 C'},
+];
+const BRIGHT1 = [
+  {id:'bright', title:'全脸透亮照'},
+];
+
+function makePhotoBlock(containerId, items){
+  const box = document.getElementById(containerId);
+  box.innerHTML = '';
+  items.forEach(it=>{
+    const d = document.createElement('div');
+    d.className = 'ph';
+    d.innerHTML = `
+      <h3>${it.title}</h3>
+      <div class="thumb" id="thumb_${it.id}">
+        <div class="hint">未上传</div>
+      </div>
+      <input type="file" accept="image/*" id="file_${it.id}" />
+    `;
+    box.appendChild(d);
+  });
+}
+
+makePhotoBlock('photo6', PHOTO6);
+makePhotoBlock('acne3', ACNE3);
+makePhotoBlock('bright1', BRIGHT1);
+
+/** ========= 默认日期 ========= **/
+document.getElementById('date').value = todayISO();
+
+/** ========= 保存记录 ========= **/
+document.getElementById('save').addEventListener('click', async ()=>{
+  const date = document.getElementById('date').value || todayISO();
+  const time = document.getElementById('time').value || '';
+  const id = uid();
+  const ts = Date.now();
+
+  const log = {
+    id, ts, date, time,
+    cc_chin: Number(document.getElementById('cc_chin').value||0),
+    cc_left: Number(document.getElementById('cc_left').value||0),
+    cc_right: Number(document.getElementById('cc_right').value||0),
+    inflam: Number(document.getElementById('inflam').value||0),
+    oil: Number(document.getElementById('oil').value||0),
+    dull: Number(document.getElementById('dull').value||0),
+    bha_week: Number(document.getElementById('bha_week').value||0),
+    mask_week: Number(document.getElementById('mask_week').value||0),
+    extract_week: Number(document.getElementById('extract_week').value||0),
+    hydra_week: Number(document.getElementById('hydra_week').value||0),
+    note: document.getElementById('note').value || '',
+    photos: {} // keys
+  };
+
+  // 存图片：6 + 3 + 1
+  const allGroups = [...PHOTO6, ...ACNE3, ...BRIGHT1];
+  for(const it of allGroups){
+    const inp = document.getElementById(`file_${it.id}`);
+    const file = inp && inp.files && inp.files[0];
+    if(file){
+      const key = `${id}_${it.id}`;
+      await storeImage(file, key);
+      log.photos[it.id] = key;
+    }else{
+      log.photos[it.id] = null;
+    }
+  }
+
+  await idbPut(STORE_LOG, log);
+  alert('已保存 ✅');
+  await refreshList();
+});
+
+/** ========= 列表渲染 ========= **/
+function fmtDT(date, time){
+  return time ? `${date} ${time}` : date;
+}
+
+function scoreTextInflam(v){
+  const map = {
+    0:'0 无',
+    1:'1 轻微',
+    2:'2 明显',
+    3:'3 持续不适'
+  };
+  return map[v] ?? String(v);
+}
+
+async function refreshList(){
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '<tr><td colspan="4" class="small">加载中…</td></tr>';
+  const logs = await idbGetAllLogs(25);
+  tbody.innerHTML = '';
+  for(const log of logs){
+    const imgs = [];
+    // 预览：优先正脸 + 额头 + 鼻翼 + 痘印A
+    const pick = ['front','forehead','nostril','spot1'];
+    for(const k of pick){
+      const key = log.photos?.[k];
+      if(key){
+        const url = await loadThumb(key);
+        if(url) imgs.push(url);
+      }
+    }
+
+    const tdImgs = imgs.length
+      ? `<div class="miniImgs">${imgs.map(u=>`<img src="${u}" />`).join('')}</div>`
+      : `<span class="small">（无）</span>`;
+
+    const metrics = `
+      <div><span class="tag">闭口</span>下巴 ${log.cc_chin} / 左 ${log.cc_left} / 右 ${log.cc_right}</div>
+      <div><span class="tag">炎症</span>${scoreTextInflam(log.inflam)}　<span class="tag">油膜</span>${log.oil}　<span class="tag">灰感</span>${log.dull}</div>
+      <div><span class="tag">本周</span>BHA ${log.bha_week}｜泥膜 ${log.mask_week}｜针清 ${log.extract_week}｜海菲秀 ${log.hydra_week}</div>
+    `;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${fmtDT(log.date, log.time)}</td>
+      <td>${metrics}</td>
+      <td>${tdImgs}</td>
+      <td>${(log.note||'').replace(/</g,'&lt;').replace(/>/g,'&gt;') || '<span class="small">（无）</span>'}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+  if(!logs.length){
+    tbody.innerHTML = '<tr><td colspan="4" class="small">还没有记录。先保存一条试试～</td></tr>';
+  }
+}
+
+document.getElementById('refresh').addEventListener('click', refreshList);
+refreshList();
+
+/** ========= 导出 CSV（不含图片） ========= **/
+function toCSV(rows){
+  const esc = (s)=> {
+    s = (s ?? '').toString();
+    if(s.includes('"')||s.includes(',')||s.includes('\n')) return `"${s.replace(/"/g,'""')}"`;
+    return s;
+  };
+  const header = Object.keys(rows[0] || {});
+  const lines = [header.map(esc).join(',')];
+  for(const r of rows){
+    lines.push(header.map(k=>esc(r[k])).join(','));
+  }
+  return lines.join('\n');
+}
+
+function downloadText(filename, text, mime='text/plain'){
+  const blob = new Blob([text], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('exportCsv').addEventListener('click', async ()=>{
+  const logs = await idbGetAllLogs(1000);
+  const flat = logs.map(l=>({
+    id:l.id,
+    ts:l.ts,
+    date:l.date,
+    time:l.time,
+    cc_chin:l.cc_chin,
+    cc_left:l.cc_left,
+    cc_right:l.cc_right,
+    inflam:l.inflam,
+    oil:l.oil,
+    dull:l.dull,
+    bha_week:l.bha_week,
+    mask_week:l.mask_week,
+    extract_week:l.extract_week,
+    hydra_week:l.hydra_week,
+    note:l.note
+  }));
+  const csv = toCSV(flat);
+  downloadText(`skin-log_${todayISO()}.csv`, csv, 'text/csv');
+  alert('CSV 已导出（不含图片）。如需含图片备份，请导出 JSON。');
+});
+
+/** ========= 导出 JSON（含图片 base64） ========= **/
+document.getElementById('exportJson').addEventListener('click', async ()=>{
+  const logs = await idbGetAllLogs(1000);
+  // 把图片 blob 转成 base64（会比较大，但用于备份最靠谱）
+  for(const l of logs){
+    const out = {};
+    const keys = Object.keys(l.photos||{});
+    for(const k of keys){
+      const imgKey = l.photos[k];
+      if(imgKey){
+        const rec = await idbGet(STORE_IMG, imgKey);
+        if(rec && rec.blob){
+          out[k] = await blobToDataURL(rec.blob);
+        }else out[k] = null;
+      }else out[k] = null;
+    }
+    l.photos_base64 = out;
+  }
+  downloadText(`skin-log_${todayISO()}.json`, JSON.stringify({exportedAt:Date.now(), logs}, null, 2), 'application/json');
+  alert('JSON 已导出（含图片）。这个文件会比较大，属正常。');
+});
+
+/** ========= 清空 ========= **/
+document.getElementById('wipe').addEventListener('click', async ()=>{
+  const ok = confirm('确定清空全部记录和图片吗？此操作不可恢复。');
+  if(!ok) return;
+  await idbClearAll();
+  alert('已清空。');
+  await refreshList();
+});
+
+/** ========= 上传即预览（不保存，仅显示，保存时才会写入数据库） ========= **/
+function bindPreview(items){
+  items.forEach(it=>{
+    const input = document.getElementById(`file_${it.id}`);
+    input.addEventListener('change', ()=>{
+      const f = input.files && input.files[0];
+      const box = document.getElementById(`thumb_${it.id}`);
+      if(!f){ box.innerHTML = `<div class="hint">未上传</div>`; return; }
+      const url = URL.createObjectURL(f);
+      box.innerHTML = `<img src="${url}" />`;
+    });
+  });
+}
+bindPreview([...PHOTO6, ...ACNE3, ...BRIGHT1]);
+</script>
+</body>
+</html>
